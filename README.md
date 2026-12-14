@@ -26,23 +26,13 @@ A self-hosted remote MCP server for Oura Ring API v2 with OAuth 2.1, ready for C
 ### Quick start
 
 1. Register an OAuth application in the [Oura Developer Portal](https://cloud.ouraring.com/oauth/applications). Add `https://<your-domain>/oauth/callback` as a Redirect URI, enable the scopes you want to read, and mark **Email** and **Personal** as Required.
-2. Deploy the Cloudflare Workers template (or see the Vercel template in **Specification** below).
+2. Deploy the Cloudflare Workers template through GitHub Actions.
 
-```sh
-pnpm install
-pnpm --filter @healthmcp/cloudflare exec wrangler kv namespace create OAUTH_KV
-```
+   - Create the KV namespace `OAUTH_KV` and put its `id` into `apps/cloudflare/wrangler.jsonc`.
+   - In the GitHub Environment `cloudflare`, set the secrets `CLOUDFLARE_API_TOKEN`, `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` and `ALLOWED_OURA_EMAIL`, and the variable `CLOUDFLARE_ACCOUNT_ID`.
+   - Run the `deploy` workflow manually with `workflow_dispatch` from `main`. It has no push or scheduled trigger. The `deploy:production` script in `apps/cloudflare` starts with `startingpoint-require-ci`, which exits unless `GITHUB_ACTIONS=true` and `CLOUDFLARE_API_TOKEN` are set. It is not named `deploy` because pnpm 11 and later run a script named `deploy` instead of the built-in `pnpm deploy`; use `pnpm pm deploy` for the built-in.
 
-3. Put the returned KV `id` into `apps/cloudflare/wrangler.jsonc`, set your secrets, and deploy.
-
-```sh
-pnpm --filter @healthmcp/cloudflare exec wrangler secret put OURA_CLIENT_ID
-pnpm --filter @healthmcp/cloudflare exec wrangler secret put OURA_CLIENT_SECRET
-pnpm --filter @healthmcp/cloudflare exec wrangler secret put ALLOWED_OURA_EMAIL
-pnpm --filter @healthmcp/cloudflare run deploy:production
-```
-
-4. Check that the Worker is running, then add `https://<your-domain>/mcp` as a custom connector in Claude (web, mobile, desktop, or Claude Code) with OAuth and Dynamic Client Registration enabled.
+3. Check that the Worker is running, then add `https://<your-domain>/mcp` as a custom connector in Claude (web, mobile, desktop, or Claude Code) with OAuth and Dynamic Client Registration enabled.
 
 ```sh
 curl https://<your-domain>/health
@@ -178,23 +168,13 @@ Licensed under the [MIT License](LICENSE) © Arata Ouchi.
 ### クイックスタート
 
 1. [Oura Developer Portal](https://cloud.ouraring.com/oauth/applications) で新しい OAuth アプリケーションを登録します。Redirect URI に `https://<あなたのドメイン>/oauth/callback` を追加し、読み取りたいスコープを有効にします。所有者チェックのため、Email と Personal は Required に設定してください。
-2. Cloudflare Workers 向けのテンプレートをデプロイします。Vercel 向けの手順は下の「仕様」にあります。
+2. Cloudflare Workers 向けのテンプレートは GitHub Actions からデプロイします。Vercel 向けの手順は下の「仕様」にあります。
 
-```sh
-pnpm install
-pnpm --filter @healthmcp/cloudflare exec wrangler kv namespace create OAUTH_KV
-```
+   - KV ネームスペース `OAUTH_KV` を作り、その `id` を `apps/cloudflare/wrangler.jsonc` に設定します。
+   - GitHub の Environment `cloudflare` に、シークレット `CLOUDFLARE_API_TOKEN`、`OURA_CLIENT_ID`、`OURA_CLIENT_SECRET`、`ALLOWED_OURA_EMAIL` と、変数 `CLOUDFLARE_ACCOUNT_ID` を設定します。
+   - `main` から `deploy` ワークフローを `workflow_dispatch` で手動実行します。push や定期実行では動きません。`apps/cloudflare` の `deploy:production` スクリプトは、先頭の `startingpoint-require-ci` が `GITHUB_ACTIONS=true` と `CLOUDFLARE_API_TOKEN` を確かめ、なければ止まります。pnpm 11 以降は `deploy` という名前のスクリプトを組み込みの `pnpm deploy` より先に実行するため、名前を `deploy` にしていません。組み込みの `pnpm deploy` は `pnpm pm deploy` で呼びます。
 
-3. 作成された KV の `id` を `apps/cloudflare/wrangler.jsonc` に設定し、シークレットを登録してデプロイします。
-
-```sh
-pnpm --filter @healthmcp/cloudflare exec wrangler secret put OURA_CLIENT_ID
-pnpm --filter @healthmcp/cloudflare exec wrangler secret put OURA_CLIENT_SECRET
-pnpm --filter @healthmcp/cloudflare exec wrangler secret put ALLOWED_OURA_EMAIL
-pnpm --filter @healthmcp/cloudflare run deploy:production
-```
-
-4. ヘルスチェックを確認したら、Claude の Web 版、モバイル版、Desktop 版、または Claude Code のカスタムコネクタに `https://<あなたのドメイン>/mcp` を追加します。サインイン方法は OAuth、OAuth クライアントは自動登録のままで接続できます。
+3. ヘルスチェックを確認したら、Claude の Web 版、モバイル版、Desktop 版、または Claude Code のカスタムコネクタに `https://<あなたのドメイン>/mcp` を追加します。サインイン方法は OAuth、OAuth クライアントは自動登録のままで接続できます。
 
 ```sh
 curl https://<あなたのドメイン>/health
